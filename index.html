@@ -35,7 +35,7 @@
       --radius-md: 0.9rem;
       --shadow-card: 0 6px 20px rgba(30, 41, 59, 0.06);
     }
-    * {
+   * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
@@ -627,3 +627,1387 @@
   </style>
 </head>
 <!-- === [PART 1 ここまで] この真下に PART 2 を貼り付け === -->
+<!-- === [PART 2 ここから] PART 1 の真下に貼り付け === -->
+<body>
+  <div class="container">
+    <!-- [ブロック：ヘッダーHTML] ここから -->
+    <header>
+      <div class="brand">
+        <div class="brand-icon">🎯</div>
+        <h1>経穴マスター</h1>
+      </div>
+      <button type="button" class="user-pill" id="userPillBtn">
+        <span>👤</span> <span id="currentUserNameDisplay">ゲスト</span>
+      </button>
+    </header>
+    <!-- [ブロック：ヘッダーHTML] ここまで -->
+
+    <!-- [ブロック：練習タブHTML] ここから -->
+    <section class="view-section active" id="viewPractice">
+      <!-- 練習モード切替・設定カード -->
+      <div class="card" id="controlsCard">
+        <div class="sub-pill-tabs" style="margin-bottom: 0.75rem;">
+          <button type="button" class="pill-tab active" id="subNavRelay">🔄 流注</button>
+          <button type="button" class="pill-tab" id="subNavEssential">⭐ 要穴</button>
+          <button type="button" class="pill-tab" id="subNavDeduce">🔍 推理</button>
+        </div>
+
+        <!-- 1. 流注リレー設定 -->
+        <div id="relayControls" class="form-row">
+          <div class="form-group">
+            <label for="meridianSelect">学習する経絡</label>
+            <select id="meridianSelect"></select>
+          </div>
+          <div class="form-group">
+            <label>スタイル</label>
+            <div class="sub-pill-tabs two-col">
+              <button type="button" class="pill-tab active" id="tabRelay">次穴リレー</button>
+              <button type="button" class="pill-tab" id="tabRecite">読み回答</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. 要穴設定 -->
+        <div id="essentialControls" class="form-row" style="display: none;">
+          <div class="form-group">
+            <label for="categorySelect">要穴カテゴリー</label>
+            <select id="categorySelect">
+              <option value="ALL">🌟 全ての要穴ランダム</option>
+              <option value="原穴">原穴</option>
+              <option value="郄穴">郄穴</option>
+              <option value="絡穴">絡穴</option>
+              <option value="募穴">募穴</option>
+              <option value="背部兪穴">背部兪穴</option>
+              <option value="五兪穴">五兪穴 [井・榮・兪・経・合]</option>
+              <option value="八会穴">八会穴</option>
+              <option value="八脈交会穴">八脈交会穴</option>
+              <option value="下合穴">下合穴</option>
+              <option value="四総穴">四総穴</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>解答方式</label>
+            <div class="sub-pill-tabs two-col">
+              <button type="button" class="pill-tab active" id="tabInputMode">⌨️ 入力</button>
+              <button type="button" class="pill-tab" id="tabChoiceMode">🔘 4択</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. 解剖推理設定 -->
+        <div id="deduceControls" class="form-row" style="display: none;">
+          <div class="form-group">
+            <label for="deduceScopeSelect">出題範囲</label>
+            <select id="deduceScopeSelect">
+              <option value="ALL">🌟 全経穴ランダム</option>
+              <option value="ESSENTIAL">⭐ 要穴のみ</option>
+              <option value="HEAD">頭頸部・顔面</option>
+              <option value="CHEST_ABDOMEN">胸腹部</option>
+              <option value="BACK">背腰部</option>
+              <option value="ARM">上肢部</option>
+              <option value="LEG">下肢部</option>
+            </select>
+          </div>
+          <div class="form-group" style="max-width: 110px; min-width: 90px;">
+            <label for="deduceCountSelect">出題数</label>
+            <select id="deduceCountSelect">
+              <option value="5">5問</option>
+              <option value="10" selected>10問</option>
+              <option value="20">20問</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>解答方式</label>
+            <div class="sub-pill-tabs two-col">
+              <button type="button" class="pill-tab active" id="tabDeduceInputMode">⌨️ 入力</button>
+              <button type="button" class="pill-tab" id="tabDeduceChoiceMode">🔘 4択</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 問題プレイカード -->
+      <div class="card" id="practiceCard">
+        <div class="progress-header">
+          <span id="sessionTitle">手の太陰肺経</span>
+          <div style="display: flex; align-items: center; gap: 0.4rem;">
+            <span class="combo-badge" id="comboBadge">🔥 0コンボ</span>
+            <span id="progressText">1 / 11 問</span>
+          </div>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="progressBar"></div>
+        </div>
+
+        <div class="question-stage">
+          <div id="questionTopBadge" style="display: flex; gap: 0.35rem; flex-wrap: wrap; justify-content: center;">
+            <span class="tag-pill muted" id="prevBox">前の穴: <strong id="prevName">---</strong></span>
+            <span class="tag-pill" id="categoryPill" style="display: none;">原穴</span>
+          </div>
+          <div class="target-prompt" id="promptText">次の経穴の「よみ」を入力してください</div>
+          <div class="target-highlight" id="targetDisplay">？？？</div>
+          <div class="target-reading" id="readingDisplay"></div>
+          <div id="badgeContainer"></div>
+
+          <!-- 解剖推理ヒントカード -->
+          <div class="deduce-box" id="deduceBox" style="display: none;">
+            <div class="clue-card" id="clue1Card">
+              <div class="clue-header"><span>ヒント①【部位】</span><span>公開中</span></div>
+              <div id="clue1Content"></div>
+            </div>
+            <div class="clue-card locked" id="clue2Card">
+              <div class="clue-header"><span>ヒント②【解剖】</span><span id="clue2State">🔒 タップで開く</span></div>
+              <div id="clue2Content" style="display: none;"></div>
+            </div>
+            <div class="clue-card locked" id="clue3Card">
+              <div class="clue-header"><span>ヒント③【取り方】</span><span id="clue3State">🔒 タップで開く</span></div>
+              <div id="clue3Content" style="display: none;"></div>
+            </div>
+            <div class="clue-card locked" id="clue4Card">
+              <div class="clue-header"><span>ヒント④【所属・文字数】</span><span id="clue4State">🔒 タップで開く</span></div>
+              <div id="clue4Content" style="display: none;"></div>
+            </div>
+            <button type="button" class="btn btn-secondary" id="unlockNextClueBtn">🔍 次のヒントを開く</button>
+          </div>
+          <div class="hint-box" id="hintBox"></div>
+        </div>
+
+        <div class="answer-box">
+          <div class="input-wrapper" id="inputWrapper">
+            <input type="text" id="answerInput" class="input-answer" placeholder="ひらがなで入力 (例: ちゅうふ)" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" />
+            <button type="button" class="btn btn-primary" id="submitBtn">回答</button>
+          </div>
+          <div class="choice-grid" id="choiceGrid" style="display: none;"></div>
+          <div class="feedback-msg" id="feedbackMsg"></div>
+          <div id="nextActionBox" style="display: none;">
+            <button type="button" class="btn btn-primary" id="nextQuestionBtn" style="width: 100%; font-size: 1rem;">次へ進む ➔ (Enter)</button>
+          </div>
+        </div>
+
+        <!-- 補助ボタン（カンニング防止のため読み上げなし） -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: 0.65rem;" id="helperButtonGroup">
+          <button type="button" class="btn btn-secondary" id="hintBtn">💡 ヒント</button>
+          <button type="button" class="btn btn-secondary" id="passBtn">⏭️ パス</button>
+        </div>
+
+        <details class="detail-card" id="detailDrawer">
+          <summary style="cursor: pointer; font-weight: 900; color: var(--text-muted);">📍 部位・取穴・解剖の解説を見る</summary>
+          <div style="margin-top: 0.6rem;" id="detailContent"></div>
+        </details>
+      </div>
+
+      <!-- 完走画面カード -->
+      <div class="card" id="completionCard" style="display: none; text-align: center;">
+        <div style="font-size: 3.5rem; margin-bottom: 0.25rem;">🎉</div>
+        <h2 style="font-family: 'Zen Maru Gothic', sans-serif; font-size: 1.4rem;">特訓クリア！お疲れさま！</h2>
+        <p id="completionSubtitle" style="font-size: 0.85rem; color: var(--text-muted); margin: 0.35rem 0 0.9rem 0;"></p>
+        <div class="stats-grid" style="margin-bottom: 0.9rem;">
+          <div class="stat-box"><div class="stat-val" id="statTotal">0</div><div class="stat-lbl">総問題数</div></div>
+          <div class="stat-box"><div class="stat-val" id="statCorrect">0</div><div class="stat-lbl">正解数</div></div>
+          <div class="stat-box"><div class="stat-val" id="statPass" style="color: var(--accent-dark);">0</div><div class="stat-lbl">パス・ミス</div></div>
+        </div>
+        <div id="sessionMistakesSummary" style="display: none; text-align: left; font-size: 0.82rem; background: var(--accent-light); border: 2px solid #fdba74; border-radius: 0.75rem; padding: 0.75rem; margin-bottom: 0.9rem;">
+          <strong>⚠️ 今回間違えた経穴:</strong>
+          <div id="sessionMistakesList" style="margin-top: 0.35rem;"></div>
+        </div>
+        <div style="display: flex; gap: 0.5rem;">
+          <button type="button" class="btn btn-secondary" id="goMistakesBtn" style="flex: 1;">📕 ミス帳を見る</button>
+          <button type="button" class="btn btn-primary" id="restartBtn" style="flex: 1;">🔄 もう一度挑戦</button>
+        </div>
+      </div>
+    </section>
+    <!-- [ブロック：練習タブHTML] ここまで -->
+
+    <!-- [ブロック：単語帳タブHTML] ここから -->
+    <section class="view-section" id="viewVocab">
+      <div class="card">
+        <h2 style="font-family: 'Zen Maru Gothic', sans-serif; font-size: 1.15rem; margin-bottom: 0.65rem;">📖 ツボ単語帳（音声あり）</h2>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="vocabMeridianSelect">経絡で絞り込み</label>
+            <select id="vocabMeridianSelect"></select>
+          </div>
+          <div class="form-group">
+            <label for="vocabSearchInput">キーワード検索</label>
+            <input type="text" id="vocabSearchInput" placeholder="名前・よみ・部位・要穴..." />
+          </div>
+        </div>
+        <div id="vocabCountText" style="font-size: 0.76rem; color: var(--text-muted); margin-top: 0.5rem; font-weight: 700;"></div>
+      </div>
+      <div id="vocabListContainer" style="display: flex; flex-direction: column; gap: 0.6rem;"></div>
+    </section>
+    <!-- [ブロック：単語帳タブHTML] ここまで -->
+
+    <!-- [ブロック：ミス帳タブHTML] ここから -->
+    <section class="view-section" id="viewReview">
+      <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+          <h2 style="font-family: 'Zen Maru Gothic', sans-serif; font-size: 1.15rem;">📕 間違えたツボ一覧</h2>
+          <button type="button" class="btn btn-danger-soft" id="clearMistakesBtn" style="padding: 0.35rem 0.65rem; font-size: 0.75rem;">全クリア</button>
+        </div>
+        <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.75rem;">
+          練習でミス・パスしたツボが自動でたまります。覚えたら「✅ 覚えた！」で消せます。
+        </p>
+        <button type="button" class="btn btn-accent" id="startReviewSessionBtn" style="width: 100%;">🔥 間違えたツボだけで特訓開始</button>
+      </div>
+      <div id="mistakeListContainer" style="display: flex; flex-direction: column; gap: 0.6rem;"></div>
+    </section>
+    <!-- [ブロック：ミス帳タブHTML] ここまで -->
+
+    <!-- [ブロック：成長・バックアップタブHTML] ここから -->
+    <section class="view-section" id="viewGrowth">
+      <div class="card" style="display: flex; flex-direction: column; gap: 0.85rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <h2 style="font-family: 'Zen Maru Gothic', sans-serif; font-size: 1.15rem;">📊 成長ダッシュボード</h2>
+          <span class="tag-pill muted">📱 端末内保存</span>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-box"><div class="stat-val" id="dashTotalSessions">0</div><div class="stat-lbl">学習回数</div></div>
+          <div class="stat-box"><div class="stat-val" id="dashTotalQuestions">0</div><div class="stat-lbl">総解答数</div></div>
+          <div class="stat-box"><div class="stat-val" id="dashOverallAccuracy">0%</div><div class="stat-lbl">総合正答率</div></div>
+        </div>
+        <div class="chart-box">
+          <div style="display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 900; margin-bottom: 0.4rem;">
+            <span>📈 直近の正答率推移</span>
+            <span style="color: var(--text-muted); font-size: 0.72rem;">過去10回</span>
+          </div>
+          <svg class="chart-svg" id="accuracyChartSvg" viewBox="0 0 300 120"></svg>
+        </div>
+        <div class="chart-box">
+          <div style="font-size: 0.82rem; font-weight: 900; margin-bottom: 0.5rem;">🎯 モード別の成績</div>
+          <div id="modeBreakdownBars" style="display: flex; flex-direction: column; gap: 0.55rem; font-size: 0.8rem;"></div>
+        </div>
+        <div class="chart-box" style="background: #f8fafc;">
+          <div style="font-size: 0.82rem; font-weight: 900; margin-bottom: 0.35rem;">💾 データのバックアップ・引っ越し</div>
+          <p style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.65rem;">
+            機種変更や別端末への引き継ぎ用に、学習履歴とミス帳をファイル保存・復元できます。
+          </p>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+            <button type="button" class="btn btn-blue" id="exportDataBtn" style="font-size: 0.78rem;">⬇️ データを書き出し</button>
+            <button type="button" class="btn btn-secondary" id="importDataBtn" style="font-size: 0.78rem;">⬆️ データを復元</button>
+            <input type="file" id="importFileInput" accept=".json" style="display: none;" />
+          </div>
+          <div id="backupStatusMsg" style="font-size: 0.75rem; font-weight: 700; color: var(--primary-dark); margin-top: 0.45rem; text-align: center;"></div>
+        </div>
+      </div>
+    </section>
+    <!-- [ブロック：成長・バックアップタブHTML] ここまで -->
+
+    <!-- === [新規機能追加エリアHTML] 新しいHTMLブロックはこの真上に貼り付け === -->
+  </div>
+
+  <!-- [ブロック：下部ボトムバー＆モーダルHTML] ここから -->
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <button type="button" class="nav-btn active" id="navPractice"><span class="nav-ico">🎯</span><span>練習</span></button>
+      <button type="button" class="nav-btn" id="navVocab"><span class="nav-ico">📖</span><span>単語帳</span></button>
+      <button type="button" class="nav-btn" id="navReview"><span class="nav-ico">📕</span><span>ミス帳</span></button>
+      <button type="button" class="nav-btn" id="navGrowth"><span class="nav-ico">📊</span><span>成長</span></button>
+    </div>
+  </nav>
+
+  <div class="modal-overlay" id="userModal">
+    <div class="modal-box">
+      <h3 style="font-family: 'Zen Maru Gothic', sans-serif; font-size: 1.15rem;">👤 ニックネーム設定</h3>
+      <p style="font-size: 0.78rem; color: var(--text-muted);">
+        ニックネームはこの端末のブラウザ内だけに保存され、外部に送信されることはありません。
+      </p>
+      <div class="form-group">
+        <label for="inputUserName">ニックネーム（任意）</label>
+        <input type="text" id="inputUserName" placeholder="例: ツボマスター" />
+      </div>
+      <div style="display: flex; gap: 0.5rem;">
+        <button type="button" class="btn btn-secondary" id="closeUserModalBtn" style="flex: 1;">閉じる</button>
+        <button type="button" class="btn btn-primary" id="saveUserBtn" style="flex: 1;">保存する</button>
+      </div>
+    </div>
+  </div>
+  <!-- [ブロック：下部ボトムバー＆モーダルHTML] ここまで -->
+<!-- === [PART 2 ここまで] この真下に PART 3 を貼り付け === -->
+<!-- === [PART 3 ここから] PART 2 の真下に貼り付け === -->
+  <script>
+    // --- [ブロック：安全アクセサ＆393穴データエリア] ここから ---
+    function getItem(arr, index) {
+      if (!arr || !arr.length) return null;
+      if (index < 0) {
+        return arr.at(arr.length + index);
+      }
+      return arr.at(index);
+    }
+
+    // ▼▼▼ ここに元のコードから RAW_DATA / MERIDIAN_ORDER / ESSENTIAL_QUESTIONS の3行を貼り付け ▼▼▼
+    const RAW_DATA = [];
+    const MERIDIAN_ORDER = [];
+    const ESSENTIAL_QUESTIONS = [];
+    // ▲▲▲ 貼り付けエリアここまで（上の空配列3行を上書きしてください） ▲▲▲
+
+    // データ内の軽微な誤字を自動補正
+    RAW_DATA.forEach(function(item) {
+      if (item.location && item.location.indexOf('曲線上のゆ中点') !== -1) {
+        item.location = item.location.replace('曲線上のゆ中点', '曲線の中点');
+      }
+    });
+    // --- [ブロック：安全アクセサ＆393穴データエリア] ここまで ---
+
+    // --- [ブロック：状態管理・DOM要素取得] ここから ---
+    let activeTab = 'practice'; // 'practice' | 'vocab' | 'review' | 'growth'
+    let activePracticeMode = 'relay'; // 'relay' | 'essential' | 'deduce'
+    let currentMeridian = getItem(MERIDIAN_ORDER, 0) || '手の太陰肺経';
+    let currentRelayMode = 'relay'; // 'relay' | 'recite'
+    let currentEssentialCategory = 'ALL';
+    let currentAnswerStyle = 'input'; // 'input' | 'choice'
+    let currentDeduceScope = 'ALL';
+    let currentDeduceCount = 10;
+    let currentClueLevel = 1;
+
+    let currentQuestions = [];
+    let currentIndex = 0;
+    let passCount = 0;
+    let correctCount = 0;
+    let comboCount = 0;
+    let currentSessionMistakes = [];
+    let isWaitingNext = false;
+    let currentUser = { username: '' };
+
+    const viewPractice = document.getElementById('viewPractice');
+    const viewVocab = document.getElementById('viewVocab');
+    const viewReview = document.getElementById('viewReview');
+    const viewGrowth = document.getElementById('viewGrowth');
+    const navPractice = document.getElementById('navPractice');
+    const navVocab = document.getElementById('navVocab');
+    const navReview = document.getElementById('navReview');
+    const navGrowth = document.getElementById('navGrowth');
+
+    const controlsCard = document.getElementById('controlsCard');
+    const subNavRelay = document.getElementById('subNavRelay');
+    const subNavEssential = document.getElementById('subNavEssential');
+    const subNavDeduce = document.getElementById('subNavDeduce');
+    const relayControls = document.getElementById('relayControls');
+    const essentialControls = document.getElementById('essentialControls');
+    const deduceControls = document.getElementById('deduceControls');
+
+    const meridianSelect = document.getElementById('meridianSelect');
+    const categorySelect = document.getElementById('categorySelect');
+    const deduceScopeSelect = document.getElementById('deduceScopeSelect');
+    const deduceCountSelect = document.getElementById('deduceCountSelect');
+    const tabRelay = document.getElementById('tabRelay');
+    const tabRecite = document.getElementById('tabRecite');
+    const tabInputMode = document.getElementById('tabInputMode');
+    const tabChoiceMode = document.getElementById('tabChoiceMode');
+    const tabDeduceInputMode = document.getElementById('tabDeduceInputMode');
+    const tabDeduceChoiceMode = document.getElementById('tabDeduceChoiceMode');
+
+    const practiceCard = document.getElementById('practiceCard');
+    const completionCard = document.getElementById('completionCard');
+    const sessionTitle = document.getElementById('sessionTitle');
+    const comboBadge = document.getElementById('comboBadge');
+    const progressText = document.getElementById('progressText');
+    const progressBar = document.getElementById('progressBar');
+    const prevBox = document.getElementById('prevBox');
+    const prevName = document.getElementById('prevName');
+    const categoryPill = document.getElementById('categoryPill');
+    const promptText = document.getElementById('promptText');
+    const targetDisplay = document.getElementById('targetDisplay');
+    const readingDisplay = document.getElementById('readingDisplay');
+    const badgeContainer = document.getElementById('badgeContainer');
+    const deduceBox = document.getElementById('deduceBox');
+    const clue1Content = document.getElementById('clue1Content');
+    const clue2Card = document.getElementById('clue2Card');
+    const clue2State = document.getElementById('clue2State');
+    const clue2Content = document.getElementById('clue2Content');
+    const clue3Card = document.getElementById('clue3Card');
+    const clue3State = document.getElementById('clue3State');
+    const clue3Content = document.getElementById('clue3Content');
+    const clue4Card = document.getElementById('clue4Card');
+    const clue4State = document.getElementById('clue4State');
+    const clue4Content = document.getElementById('clue4Content');
+    const unlockNextClueBtn = document.getElementById('unlockNextClueBtn');
+
+    const hintBox = document.getElementById('hintBox');
+    const inputWrapper = document.getElementById('inputWrapper');
+    const answerInput = document.getElementById('answerInput');
+    const submitBtn = document.getElementById('submitBtn');
+    const choiceGrid = document.getElementById('choiceGrid');
+    const feedbackMsg = document.getElementById('feedbackMsg');
+    const nextActionBox = document.getElementById('nextActionBox');
+    const nextQuestionBtn = document.getElementById('nextQuestionBtn');
+    const helperButtonGroup = document.getElementById('helperButtonGroup');
+    const hintBtn = document.getElementById('hintBtn');
+    const passBtn = document.getElementById('passBtn');
+    const detailDrawer = document.getElementById('detailDrawer');
+    const detailContent = document.getElementById('detailContent');
+    // --- [ブロック：状態管理・DOM要素取得] ここまで ---
+
+    // --- [ブロック：効果音・紙吹雪・共通ユーティリティ] ここから ---
+    let audioCtx = null;
+    function playTone(freq, duration, type) {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) audioCtx = new AudioContextClass();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type || 'sine';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.11, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+    function playSuccessSound() {
+      playTone(587.33, 0.1, 'sine');
+      setTimeout(function() { playTone(880.0, 0.18, 'sine'); }, 90);
+    }
+    function playPassSound() {
+      playTone(280.0, 0.15, 'triangle');
+    }
+    function launchConfetti() {
+      const colors = ['#10b981', '#ff7a59', '#fbbf24', '#3b82f6', '#ec4899'];
+      const cx = window.innerWidth / 2;
+      const cy = window.innerHeight * 0.35;
+      for (let i = 0; i < 18; i = i + 1) {
+        const el = document.createElement('div');
+        el.className = 'confetti-piece';
+        el.style.left = cx + 'px';
+        el.style.top = cy + 'px';
+        el.style.background = getItem(colors, i % colors.length);
+        const angle = Math.random() * Math.PI * 2;
+        const dist = 55 + Math.random() * 90;
+        el.style.setProperty('--dx', Math.round(Math.cos(angle) * dist) + 'px');
+        el.style.setProperty('--dy', Math.round(Math.sin(angle) * dist - 30) + 'px');
+        document.body.appendChild(el);
+        setTimeout(function() { el.remove(); }, 950);
+      }
+    }
+    function toHiragana(str) {
+      if (!str) return '';
+      return str
+        .replace(/[ァ-ヶ]/g, function(m) { return String.fromCharCode(m.charCodeAt(0) - 0x60); })
+        .replace(/\s+/g, '')
+        .replace(/[・、。，,-]/g, '')
+        .toLowerCase();
+    }
+    function maskSelfName(text, target) {
+      if (!text) return '特記なし';
+      let res = text;
+      if (target.name) res = res.split(target.name).join('【〇〇】');
+      if (target.reading) res = res.split(target.reading).join('【〇〇】');
+      return res;
+    }
+    function shuffleArray(arr) {
+      const cloned = arr.slice();
+      for (let i = cloned.length - 1; i > 0; i = i - 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const temp = cloned.at(i);
+        cloned.splice(i, 1, cloned.at(j));
+        cloned.splice(j, 1, temp);
+      }
+      return cloned;
+    }
+    // 単語帳専用の音声読み上げ関数（テスト中は呼び出さない）
+    function speakVocabText(text) {
+      try {
+        if (!window.speechSynthesis) return;
+        window.speechSynthesis.cancel();
+        const uttr = new SpeechSynthesisUtterance(text);
+        uttr.lang = 'ja-JP';
+        uttr.rate = 0.95;
+        window.speechSynthesis.speak(uttr);
+      } catch (e) {}
+    }
+    // --- [ブロック：効果音・紙吹雪・共通ユーティリティ] ここまで ---
+
+    // --- [ブロック：端末内保存＆バックアップ機能] ここから ---
+    function getStoredUser() {
+      try {
+        const u = localStorage.getItem('keiketsu_user');
+        if (u) return JSON.parse(u);
+      } catch (e) {}
+      return { username: '' };
+    }
+    function saveStoredUser(user) {
+      try { localStorage.setItem('keiketsu_user', JSON.stringify(user)); } catch (e) {}
+    }
+    function getStoredMistakes() {
+      try {
+        const m = localStorage.getItem('keiketsu_mistakes');
+        if (m) return JSON.parse(m);
+      } catch (e) {}
+      return [];
+    }
+    function saveStoredMistakes(list) {
+      try { localStorage.setItem('keiketsu_mistakes', JSON.stringify(list)); } catch (e) {}
+    }
+    function getStoredHistory() {
+      try {
+        const h = localStorage.getItem('keiketsu_history');
+        if (h) return JSON.parse(h);
+      } catch (e) {}
+      return [];
+    }
+    function saveStoredHistory(list) {
+      try { localStorage.setItem('keiketsu_history', JSON.stringify(list)); } catch (e) {}
+    }
+    function addStoredHistory(record) {
+      const h = getStoredHistory();
+      h.push(record);
+      saveStoredHistory(h);
+    }
+    function recordMistake(target) {
+      const mistakes = getStoredMistakes();
+      const existing = mistakes.find(function(item) { return item.name === target.name; });
+      if (existing) {
+        existing.count = (existing.count || 1) + 1;
+        existing.lastMistake = new Date().toISOString();
+      } else {
+        mistakes.push({
+          name: target.name,
+          reading: target.reading,
+          meridian: target.meridian,
+          location: target.location,
+          method: target.method,
+          anatomy: target.anatomy,
+          essential: target.essential,
+          count: 1,
+          lastMistake: new Date().toISOString()
+        });
+      }
+      saveStoredMistakes(mistakes);
+      if (!currentSessionMistakes.some(function(item) { return item.name === target.name; })) {
+        currentSessionMistakes.push(target);
+      }
+    }
+    function removeMistakeByName(name) {
+      const filtered = getStoredMistakes().filter(function(item) { return item.name !== name; });
+      saveStoredMistakes(filtered);
+    }
+    function exportBackupData() {
+      const payload = {
+        app: 'keiketsu-master',
+        exportedAt: new Date().toISOString(),
+        user: getStoredUser(),
+        mistakes: getStoredMistakes(),
+        history: getStoredHistory()
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const d = new Date();
+      const stamp = d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+      a.href = url;
+      a.download = 'keiketsu-backup-' + stamp + '.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      document.getElementById('backupStatusMsg').textContent = '✅ バックアップファイルを保存しました！';
+    }
+    function importBackupFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        try {
+          const data = JSON.parse(ev.target.result);
+          if (!data || data.app !== 'keiketsu-master') {
+            alert('経穴マスターのバックアップファイルではありません。');
+            return;
+          }
+          if (data.user) saveStoredUser(data.user);
+          if (Array.isArray(data.mistakes)) saveStoredMistakes(data.mistakes);
+          if (Array.isArray(data.history)) saveStoredHistory(data.history);
+          currentUser = getStoredUser();
+          updateUserDisplay();
+          renderGrowthDashboard();
+          document.getElementById('backupStatusMsg').textContent = '✅ データを復元しました！';
+        } catch (err) {
+          alert('ファイルの読み込みに失敗しました。');
+        }
+      };
+      reader.readAsText(file);
+    }
+    // --- [ブロック：端末内保存＆バックアップ機能] ここまで ---
+// === [PART 3 ここまで] この真下に PART 4 を貼り付け ===
+// === [PART 4 ここから] PART 3 の真下に貼り付け ===
+    // --- [ブロック：練習セッション生成処理] ここから ---
+    function resetSessionView(titleText, showControls) {
+      currentIndex = 0;
+      passCount = 0;
+      correctCount = 0;
+      comboCount = 0;
+      currentSessionMistakes = [];
+      isWaitingNext = false;
+      updateComboBadge();
+      sessionTitle.textContent = titleText;
+      controlsCard.style.display = showControls ? 'block' : 'none';
+      practiceCard.style.display = 'block';
+      completionCard.style.display = 'none';
+      renderCurrentStep();
+    }
+
+    function loadRelaySession() {
+      const rawList = RAW_DATA.filter(function(item) { return item.meridian === currentMeridian; });
+      currentQuestions = rawList.map(function(item) {
+        return {
+          type: 'relay',
+          name: item.name,
+          reading: item.reading,
+          meridian: item.meridian,
+          location: item.location,
+          method: item.method,
+          anatomy: item.anatomy,
+          essential: item.essential
+        };
+      });
+      resetSessionView(currentMeridian, true);
+    }
+
+    function loadEssentialSession() {
+      let list = [];
+      if (currentEssentialCategory === 'ALL') {
+        list = shuffleArray(ESSENTIAL_QUESTIONS);
+      } else {
+        list = shuffleArray(ESSENTIAL_QUESTIONS.filter(function(q) { return q.category === currentEssentialCategory; }));
+      }
+      currentQuestions = list.map(function(item) {
+        return {
+          type: 'essential',
+          category: item.category,
+          prompt: item.prompt,
+          name: item.name,
+          reading: item.reading,
+          meridian: item.meridian,
+          location: item.location,
+          method: item.method,
+          anatomy: item.anatomy,
+          essential: item.essential
+        };
+      });
+      const label = currentEssentialCategory === 'ALL' ? '全要穴ランダム' : currentEssentialCategory;
+      resetSessionView(label, true);
+    }
+
+    function loadDeduceSession() {
+      let pool = RAW_DATA.slice();
+      if (currentDeduceScope === 'ESSENTIAL') {
+        pool = RAW_DATA.filter(function(item) { return Boolean(item.essential); });
+      } else if (currentDeduceScope === 'HEAD') {
+        pool = RAW_DATA.filter(function(item) {
+          return item.location.includes('頭') || item.location.includes('顔') || item.location.includes('頸') || item.location.includes('頚') || item.location.includes('耳');
+        });
+      } else if (currentDeduceScope === 'CHEST_ABDOMEN') {
+        pool = RAW_DATA.filter(function(item) {
+          return item.location.includes('胸') || item.location.includes('腹');
+        });
+      } else if (currentDeduceScope === 'BACK') {
+        pool = RAW_DATA.filter(function(item) {
+          return item.location.includes('背') || item.location.includes('腰') || item.location.includes('仙骨');
+        });
+      } else if (currentDeduceScope === 'ARM') {
+        pool = RAW_DATA.filter(function(item) {
+          return item.location.includes('上肢') || item.location.includes('前腕') || item.location.includes('上腕') || item.location.includes('手') || item.location.includes('肘');
+        });
+      } else if (currentDeduceScope === 'LEG') {
+        pool = RAW_DATA.filter(function(item) {
+          return item.location.includes('下肢') || item.location.includes('下腿') || item.location.includes('大腿') || item.location.includes('足') || item.location.includes('膝');
+        });
+      }
+      const shuffled = shuffleArray(pool);
+      const limit = Math.min(currentDeduceCount, shuffled.length);
+      currentQuestions = shuffled.slice(0, limit).map(function(item) {
+        return {
+          type: 'deduce',
+          name: item.name,
+          reading: item.reading,
+          meridian: item.meridian,
+          location: item.location,
+          method: item.method,
+          anatomy: item.anatomy,
+          essential: item.essential
+        };
+      });
+      const scopeMap = {
+        ALL: '全経穴',
+        ESSENTIAL: '要穴のみ',
+        HEAD: '頭頸部・顔面',
+        CHEST_ABDOMEN: '胸腹部',
+        BACK: '背腰部',
+        ARM: '上肢部',
+        LEG: '下肢部'
+      };
+      resetSessionView('解剖推理 (' + (scopeMap[currentDeduceScope] || 'ランダム') + ')', true);
+    }
+
+    function loadMistakeReviewSession() {
+      const mistakes = getStoredMistakes();
+      if (!mistakes || mistakes.length === 0) {
+        alert('間違えたツボの記録がありません。');
+        return;
+      }
+      switchMainTab('practice', true);
+      activePracticeMode = 'relay';
+      currentQuestions = shuffleArray(mistakes).map(function(item) {
+        return {
+          type: 'review',
+          name: item.name,
+          reading: item.reading,
+          meridian: item.meridian,
+          location: item.location,
+          method: item.method,
+          anatomy: item.anatomy,
+          essential: item.essential
+        };
+      });
+      resetSessionView('ミス帳・弱点特訓 (' + currentQuestions.length + '穴)', false);
+    }
+    // --- [ブロック：練習セッション生成処理] ここまで ---
+
+    // --- [ブロック：問題描画・推理ヒント・4択処理] ここから ---
+    function updateComboBadge() {
+      if (comboCount >= 2) {
+        comboBadge.textContent = '🔥 ' + comboCount + 'コンボ';
+        comboBadge.classList.add('visible');
+      } else {
+        comboBadge.classList.remove('visible');
+      }
+    }
+
+    function renderCurrentStep() {
+      isWaitingNext = false;
+      nextActionBox.style.display = 'none';
+      helperButtonGroup.style.display = 'grid';
+      if (currentIndex >= currentQuestions.length) {
+        showCompletion();
+        return;
+      }
+      const target = getItem(currentQuestions, currentIndex);
+      if (!target) return;
+      const total = currentQuestions.length;
+      const stepNum = currentIndex + 1;
+      progressText.textContent = stepNum + ' / ' + total + ' 問';
+      progressBar.style.width = Math.round((currentIndex / total) * 100) + '%';
+
+      hintBox.classList.remove('visible');
+      hintBox.innerHTML = '';
+      detailDrawer.open = false;
+      feedbackMsg.className = 'feedback-msg';
+      feedbackMsg.textContent = '';
+      answerInput.value = '';
+      answerInput.disabled = false;
+
+      if (activePracticeMode === 'relay' || target.type === 'review') {
+        deduceBox.style.display = 'none';
+        categoryPill.style.display = 'none';
+        inputWrapper.style.display = 'flex';
+        choiceGrid.style.display = 'none';
+        if (target.type === 'review') {
+          prevBox.style.display = 'none';
+          promptText.textContent = '【弱点特訓】この経穴の「よみ」を入力しよう';
+          targetDisplay.textContent = target.name;
+        } else if (currentRelayMode === 'relay') {
+          if (currentIndex === 0) {
+            prevBox.style.display = 'none';
+            promptText.textContent = '【第1穴】最初の経穴の「よみ」を入力しよう';
+          } else {
+            prevBox.style.display = 'inline-flex';
+            const prev = getItem(currentQuestions, currentIndex - 1);
+            prevName.textContent = prev.name + ' (' + prev.reading + ')';
+            promptText.textContent = '【第' + stepNum + '穴】次の経穴の「よみ」は？';
+          }
+          targetDisplay.textContent = '？？？';
+        } else {
+          prevBox.style.display = 'none';
+          promptText.textContent = '【第' + stepNum + '穴】この経穴の「よみ」は？';
+          targetDisplay.textContent = target.name;
+        }
+        readingDisplay.textContent = '';
+        badgeContainer.innerHTML = target.essential ? '<span class="tag-pill yellow">⭐ ' + target.essential + '</span>' : '';
+      } else if (activePracticeMode === 'essential') {
+        deduceBox.style.display = 'none';
+        prevBox.style.display = 'none';
+        categoryPill.style.display = 'inline-flex';
+        categoryPill.textContent = target.category;
+        promptText.textContent = '【' + target.prompt + '】は？';
+        targetDisplay.textContent = '？？？';
+        readingDisplay.textContent = '';
+        badgeContainer.innerHTML = '<span class="tag-pill yellow">所属: ' + target.meridian + '</span>';
+        toggleAnswerStyleUI(target);
+      } else if (activePracticeMode === 'deduce') {
+        prevBox.style.display = 'none';
+        categoryPill.style.display = 'inline-flex';
+        categoryPill.textContent = '🔍 解剖推理';
+        promptText.textContent = '手がかりから経穴名を推理しよう！';
+        targetDisplay.textContent = '？？？';
+        readingDisplay.textContent = '';
+        badgeContainer.innerHTML = '';
+        deduceBox.style.display = 'flex';
+        currentClueLevel = 1;
+        updateClueVisibility(target);
+        toggleAnswerStyleUI(target);
+      }
+
+      detailContent.innerHTML =
+        '<div class="detail-row"><span class="detail-label">経穴名</span><strong>' + target.name + '</strong>（' + target.reading + '）</div>' +
+        '<div class="detail-row"><span class="detail-label">所属</span>' + target.meridian + '</div>' +
+        (target.essential ? '<div class="detail-row"><span class="detail-label">要穴</span>' + target.essential + '</div>' : '') +
+        '<div class="detail-row"><span class="detail-label">部位</span>' + target.location + '</div>' +
+        '<div class="detail-row"><span class="detail-label">取り方</span>' + target.method + '</div>' +
+        '<div class="detail-row"><span class="detail-label">解剖</span>' + target.anatomy + '</div>';
+
+      if (inputWrapper.style.display !== 'none') {
+        setTimeout(function() { answerInput.focus(); }, 40);
+      }
+    }
+
+    function toggleAnswerStyleUI(target) {
+      if (currentAnswerStyle === 'choice') {
+        inputWrapper.style.display = 'none';
+        choiceGrid.style.display = 'grid';
+        renderChoices(target);
+      } else {
+        inputWrapper.style.display = 'flex';
+        choiceGrid.style.display = 'none';
+      }
+    }
+
+    function updateClueVisibility(target) {
+      clue1Content.textContent = maskSelfName(target.location, target);
+      if (currentClueLevel >= 2) {
+        clue2Card.className = 'clue-card';
+        clue2State.textContent = '公開中';
+        clue2Content.style.display = 'block';
+        clue2Content.textContent = maskSelfName(target.anatomy || '特記なし', target);
+      } else {
+        clue2Card.className = 'clue-card locked';
+        clue2State.textContent = '🔒 タップで開く';
+        clue2Content.style.display = 'none';
+      }
+      if (currentClueLevel >= 3) {
+        clue3Card.className = 'clue-card';
+        clue3State.textContent = '公開中';
+        clue3Content.style.display = 'block';
+        clue3Content.textContent = maskSelfName(target.method, target);
+      } else {
+        clue3Card.className = 'clue-card locked';
+        clue3State.textContent = '🔒 タップで開く';
+        clue3Content.style.display = 'none';
+      }
+      if (currentClueLevel >= 4) {
+        clue4Card.className = 'clue-card';
+        clue4State.textContent = '公開中';
+        clue4Content.style.display = 'block';
+        clue4Content.innerHTML = '所属: <strong>' + target.meridian + '</strong> / 文字数: <strong>' + target.reading.length + '文字</strong>（最初: 「' + target.reading.charAt(0) + '〜」）' + (target.essential ? '<br>要穴: ' + target.essential : '');
+        unlockNextClueBtn.style.display = 'none';
+      } else {
+        clue4Card.className = 'clue-card locked';
+        clue4State.textContent = '🔒 タップで開く';
+        clue4Content.style.display = 'none';
+        unlockNextClueBtn.style.display = 'inline-flex';
+        unlockNextClueBtn.textContent = '🔍 次のヒント' + (currentClueLevel + 1) + 'を開く';
+      }
+    }
+
+    function unlockNextClue() {
+      if (currentClueLevel < 4) {
+        currentClueLevel = currentClueLevel + 1;
+        const target = getItem(currentQuestions, currentIndex);
+        if (target) updateClueVisibility(target);
+      }
+    }
+
+    function renderChoices(target) {
+      choiceGrid.innerHTML = '';
+      const pool = (activePracticeMode === 'essential' ? ESSENTIAL_QUESTIONS : RAW_DATA).filter(function(q) {
+        return q.name !== target.name;
+      });
+      const shuffled = shuffleArray(pool);
+      const options = [target];
+      for (let i = 0; i < shuffled.length && options.length < 4; i = i + 1) {
+        const cand = shuffled.at(i);
+        if (!options.some(function(o) { return o.name === cand.name; })) {
+          options.push(cand);
+        }
+      }
+      shuffleArray(options).forEach(function(opt) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'choice-btn';
+        btn.innerHTML = opt.name + '<span class="choice-reading">' + opt.reading + '</span>';
+        btn.addEventListener('click', function() {
+          if (isWaitingNext) return;
+          if (opt.name === target.name) {
+            onCorrectAnswer(target);
+          } else {
+            onWrongAnswer(opt.name);
+          }
+        });
+        choiceGrid.appendChild(btn);
+      });
+    }
+    // --- [ブロック：問題描画・推理ヒント・4択処理] ここまで ---
+
+    // --- [ブロック：回答判定・パス・ヒント・完走処理] ここから ---
+    function checkAnswer() {
+      if (isWaitingNext) {
+        proceedToNext();
+        return;
+      }
+      const inputRaw = answerInput.value.trim();
+      if (!inputRaw || currentIndex >= currentQuestions.length) return;
+      const target = getItem(currentQuestions, currentIndex);
+      if (!target) return;
+      const normIn = toHiragana(inputRaw);
+      const normAns = toHiragana(target.reading);
+      const cleanIn = normIn.replace(/[うおー]/g, '');
+      const cleanAns = normAns.replace(/[うおー]/g, '');
+      const isOk = (normIn === normAns) || (inputRaw === target.name.trim()) || (cleanIn.length >= 2 && cleanIn === cleanAns);
+      if (isOk) {
+        onCorrectAnswer(target);
+      } else {
+        onWrongAnswer(inputRaw);
+      }
+    }
+
+    function onCorrectAnswer(target) {
+      playSuccessSound();
+      launchConfetti();
+      practiceCard.classList.remove('pop-bounce');
+      void practiceCard.offsetWidth;
+      practiceCard.classList.add('pop-bounce');
+
+      correctCount = correctCount + 1;
+      comboCount = comboCount + 1;
+      updateComboBadge();
+
+      let evalStr = '';
+      if (activePracticeMode === 'deduce') {
+        if (currentClueLevel === 1) evalStr = ' ★★★';
+        else if (currentClueLevel === 2) evalStr = ' ★★';
+        else evalStr = ' ★';
+        currentClueLevel = 4;
+        updateClueVisibility(target);
+      }
+      feedbackMsg.className = 'feedback-msg correct';
+      feedbackMsg.textContent = '⭕ 正解！ ' + target.name + '（' + target.reading + '）' + evalStr;
+      targetDisplay.textContent = target.name;
+      readingDisplay.textContent = target.reading;
+      detailDrawer.open = true;
+      showManualNext();
+    }
+
+    function onWrongAnswer(input) {
+      playPassSound();
+      comboCount = 0;
+      updateComboBadge();
+      const target = getItem(currentQuestions, currentIndex);
+      if (target) recordMistake(target);
+      feedbackMsg.className = 'feedback-msg wrong';
+      feedbackMsg.textContent = '❌ 「' + input + '」は違います（もう一回！）';
+      if (inputWrapper.style.display !== 'none') answerInput.select();
+    }
+
+    function handlePass() {
+      if (isWaitingNext || currentIndex >= currentQuestions.length) return;
+      playPassSound();
+      passCount = passCount + 1;
+      comboCount = 0;
+      updateComboBadge();
+      const target = getItem(currentQuestions, currentIndex);
+      if (!target) return;
+      recordMistake(target);
+      if (activePracticeMode === 'deduce') {
+        currentClueLevel = 4;
+        updateClueVisibility(target);
+      }
+      targetDisplay.textContent = target.name;
+      readingDisplay.textContent = '正解: ' + target.reading;
+      feedbackMsg.className = 'feedback-msg wrong';
+      feedbackMsg.textContent = '⏭️ 正解: ' + target.name + '（' + target.reading + '）';
+      detailDrawer.open = true;
+      showManualNext();
+    }
+
+    function showManualNext() {
+      isWaitingNext = true;
+      answerInput.disabled = true;
+      nextActionBox.style.display = 'block';
+      helperButtonGroup.style.display = 'none';
+      nextQuestionBtn.focus();
+    }
+
+    function proceedToNext() {
+      currentIndex = currentIndex + 1;
+      renderCurrentStep();
+    }
+
+    function handleHint() {
+      const target = getItem(currentQuestions, currentIndex);
+      if (!target) return;
+      if (activePracticeMode === 'deduce') {
+        unlockNextClue();
+        return;
+      }
+      hintBox.innerHTML =
+        '<strong>💡 ヒント</strong><br>' +
+        '・最初の文字: <strong>「' + target.reading.charAt(0) + '〜」</strong>（' + target.reading.length + '文字）<br>' +
+        '・所属経絡: ' + target.meridian + '<br>' +
+        '・部位: ' + target.location;
+      hintBox.classList.add('visible');
+      if (inputWrapper.style.display !== 'none') answerInput.focus();
+    }
+
+    function showCompletion() {
+      practiceCard.style.display = 'none';
+      completionCard.style.display = 'block';
+      progressBar.style.width = '100%';
+      const total = currentQuestions.length;
+      const accRate = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+      document.getElementById('completionSubtitle').textContent = sessionTitle.textContent + '（全' + total + '問 / 正答率 ' + accRate + '%）';
+      document.getElementById('statTotal').textContent = total;
+      document.getElementById('statCorrect').textContent = correctCount;
+      document.getElementById('statPass').textContent = passCount;
+
+      const summaryEl = document.getElementById('sessionMistakesSummary');
+      const listEl = document.getElementById('sessionMistakesList');
+      if (currentSessionMistakes.length > 0) {
+        summaryEl.style.display = 'block';
+        listEl.innerHTML = currentSessionMistakes.map(function(item) {
+          return '<span style="display:inline-block; background:#fff; border:1px solid #fdba74; padding:0.15rem 0.5rem; border-radius:0.4rem; margin:0.15rem;">' + item.name + '（' + item.reading + '）</span>';
+        }).join(' ');
+      } else {
+        summaryEl.style.display = 'none';
+      }
+
+      const modeLabels = { relay: '流注リレー', essential: '要穴特化', deduce: '解剖推理' };
+      addStoredHistory({
+        timestamp: new Date().toISOString(),
+        mode: modeLabels[activePracticeMode] || activePracticeMode,
+        category: sessionTitle.textContent,
+        totalQuestions: total,
+        correctCount: correctCount,
+        accuracy: accRate
+      });
+    }
+    // --- [ブロック：回答判定・パス・ヒント・完走処理] ここまで ---
+// === [PART 4 ここまで] この真下に PART 5 を貼り付け ===
+// === [PART 5 ここから] PART 4 の真下に貼り付け ===
+    // --- [ブロック：単語帳（音声あり）描画処理] ここから ---
+    const vocabMeridianSelect = document.getElementById('vocabMeridianSelect');
+    const vocabSearchInput = document.getElementById('vocabSearchInput');
+    const vocabCountText = document.getElementById('vocabCountText');
+    const vocabListContainer = document.getElementById('vocabListContainer');
+
+    function populateSelectors() {
+      meridianSelect.innerHTML = '';
+      vocabMeridianSelect.innerHTML = '';
+      const allOpt = document.createElement('option');
+      allOpt.value = 'ALL';
+      allOpt.textContent = '🌟 全ての経絡 (' + RAW_DATA.length + '穴)';
+      vocabMeridianSelect.appendChild(allOpt);
+
+      MERIDIAN_ORDER.forEach(function(m) {
+        const count = RAW_DATA.filter(function(item) { return item.meridian === m; }).length;
+        const opt1 = document.createElement('option');
+        opt1.value = m;
+        opt1.textContent = m + ' (' + count + '穴)';
+        meridianSelect.appendChild(opt1);
+
+        const opt2 = document.createElement('option');
+        opt2.value = m;
+        opt2.textContent = m + ' (' + count + '穴)';
+        vocabMeridianSelect.appendChild(opt2);
+      });
+    }
+
+    function renderVocabList() {
+      const mVal = vocabMeridianSelect.value || 'ALL';
+      const qVal = vocabSearchInput.value.trim().toLowerCase();
+      const qHira = toHiragana(qVal);
+      const filtered = RAW_DATA.filter(function(item) {
+        if (mVal !== 'ALL' && item.meridian !== mVal) return false;
+        if (!qVal) return true;
+        const hay = (item.name + ' ' + item.reading + ' ' + item.meridian + ' ' + item.location + ' ' + item.essential).toLowerCase();
+        return hay.includes(qVal) || toHiragana(item.reading).includes(qHira);
+      });
+
+      vocabCountText.textContent = '表示中: ' + filtered.length + ' 穴（タップで詳細＆音声読み上げ）';
+      vocabListContainer.innerHTML = '';
+      const maxRender = 80;
+      const sliced = filtered.slice(0, maxRender);
+
+      sliced.forEach(function(item) {
+        const card = document.createElement('div');
+        card.className = 'vocab-card';
+        card.innerHTML =
+          '<div class="vocab-head">' +
+            '<div>' +
+              '<span class="vocab-name">' + item.name + '</span>' +
+              '<span class="vocab-read">' + item.reading + '</span>' +
+              '<div style="font-size:0.74rem; color:var(--text-muted); margin-top:0.1rem;">' +
+                item.meridian + (item.essential ? ' ・ ⭐ ' + item.essential : '') +
+              '</div>' +
+            '</div>' +
+            '<button type="button" class="btn btn-blue vocab-speak-btn" style="padding:0.45rem 0.7rem; font-size:0.78rem;">🔊 聞く</button>' +
+          '</div>' +
+          '<div style="font-size:0.8rem; color:#334155;">📍 ' + item.location + '</div>' +
+          '<details style="font-size:0.78rem; color:var(--text-muted); margin-top:0.2rem;">' +
+            '<summary style="cursor:pointer; font-weight:700;">取り方・解剖を見る</summary>' +
+            '<div style="margin-top:0.35rem; color:var(--text);">' +
+              '<div><strong>取り方:</strong> ' + item.method + '</div>' +
+              '<div style="margin-top:0.2rem;"><strong>解剖:</strong> ' + item.anatomy + '</div>' +
+            '</div>' +
+          '</details>';
+
+        const spBtn = card.querySelector('.vocab-speak-btn');
+        spBtn.addEventListener('click', function() {
+          speakVocabText(item.reading);
+        });
+        vocabListContainer.appendChild(card);
+      });
+
+      if (filtered.length > maxRender) {
+        const moreMsg = document.createElement('div');
+        moreMsg.style.cssText = 'text-align:center; font-size:0.78rem; color:var(--text-muted); padding:0.5rem;';
+        moreMsg.textContent = '※ 上位' + maxRender + '件を表示しています。経絡やキーワードで絞り込んでください。';
+        vocabListContainer.appendChild(moreMsg);
+      }
+    }
+    // --- [ブロック：単語帳（音声あり）描画処理] ここまで ---
+
+    // --- [ブロック：ミス帳（個別削除）＆成長グラフ処理] ここから ---
+    const mistakeListContainer = document.getElementById('mistakeListContainer');
+    const startReviewSessionBtn = document.getElementById('startReviewSessionBtn');
+
+    function renderMistakeNotebook() {
+      const mistakes = getStoredMistakes();
+      mistakeListContainer.innerHTML = '';
+      if (!mistakes || mistakes.length === 0) {
+        mistakeListContainer.innerHTML = '<div class="card" style="text-align:center; color:var(--text-muted); padding:2rem 1rem;">🎉 間違えたツボはありません！完璧です！</div>';
+        startReviewSessionBtn.style.display = 'none';
+        return;
+      }
+      startReviewSessionBtn.style.display = 'inline-flex';
+      startReviewSessionBtn.textContent = '🔥 間違えたツボ (' + mistakes.length + '穴) で特訓開始';
+      mistakes.sort(function(a, b) { return (b.count || 1) - (a.count || 1); });
+
+      mistakes.forEach(function(item) {
+        const card = document.createElement('div');
+        card.className = 'mistake-card';
+        card.innerHTML =
+          '<div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.5rem;">' +
+            '<div>' +
+              '<strong style="font-size:1.05rem;">' + item.name + '</strong> ' +
+              '<span style="color:var(--primary-dark); font-weight:700;">（' + item.reading + '）</span>' +
+              '<div style="font-size:0.74rem; color:var(--text-muted);">' + item.meridian + ' ・ ミス ' + (item.count || 1) + '回</div>' +
+            '</div>' +
+            '<button type="button" class="btn btn-secondary done-mistake-btn" style="padding:0.35rem 0.65rem; font-size:0.74rem; white-space:nowrap;">✅ 覚えた</button>' +
+          '</div>' +
+          '<div style="color:#475569;">📍 ' + item.location + '</div>';
+
+        card.querySelector('.done-mistake-btn').addEventListener('click', function() {
+          removeMistakeByName(item.name);
+          renderMistakeNotebook();
+        });
+        mistakeListContainer.appendChild(card);
+      });
+    }
+
+    function renderGrowthDashboard() {
+      const history = getStoredHistory();
+      let totalQ = 0;
+      let totalC = 0;
+      history.forEach(function(r) {
+        totalQ = totalQ + (r.totalQuestions || 0);
+        totalC = totalC + (r.correctCount || 0);
+      });
+      const overallAcc = totalQ > 0 ? Math.round((totalC / totalQ) * 100) : 0;
+      document.getElementById('dashTotalSessions').textContent = history.length;
+      document.getElementById('dashTotalQuestions').textContent = totalQ;
+      document.getElementById('dashOverallAccuracy').textContent = overallAcc + '%';
+
+      const svg = document.getElementById('accuracyChartSvg');
+      svg.innerHTML = '';
+      if (history.length === 0) {
+        svg.innerHTML = '<text x="150" y="65" text-anchor="middle" fill="#94a3b8" font-size="12">学習データがまだありません</text>';
+      } else {
+        const recent = history.slice(-10);
+        const w = 300;
+        const h = 110;
+        const padX = 28;
+        const padY = 16;
+        const cW = w - padX * 2;
+        const cH = h - padY * 2;
+        let out =
+          '<line x1="' + padX + '" y1="' + padY + '" x2="' + (w - padX) + '" y2="' + padY + '" stroke="#e2e8f0" stroke-dasharray="3,3" />' +
+          '<text x="4" y="' + (padY + 4) + '" fill="#94a3b8" font-size="9">100%</text>' +
+          '<line x1="' + padX + '" y1="' + (padY + cH) + '" x2="' + (w - padX) + '" y2="' + (padY + cH) + '" stroke="#cbd5e1" />' +
+          '<text x="10" y="' + (padY + cH + 4) + '" fill="#94a3b8" font-size="9">0%</text>';
+        const pts = [];
+        const stepX = recent.length > 1 ? cW / (recent.length - 1) : cW / 2;
+        recent.forEach(function(rec, idx) {
+          const acc = rec.accuracy || 0;
+          const x = recent.length > 1 ? (padX + idx * stepX) : (padX + cW / 2);
+          const y = padY + cH - (acc / 100) * cH;
+          pts.push({ x: x, y: y, acc: acc });
+        });
+        if (pts.length > 1) {
+          const d = pts.map(function(p, idx) { return (idx === 0 ? 'M' : 'L') + p.x + ',' + p.y; }).join(' ');
+          out = out + '<path d="' + d + '" fill="none" stroke="#10b981" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />';
+        }
+        pts.forEach(function(p) {
+          out = out + '<circle cx="' + p.x + '" cy="' + p.y + '" r="4.5" fill="#10b981" stroke="#fff" stroke-width="2" />' +
+            '<text x="' + p.x + '" y="' + (p.y - 8) + '" text-anchor="middle" fill="#059669" font-size="9" font-weight="700">' + p.acc + '%</text>';
+        });
+        svg.innerHTML = out;
+      }
+
+      const bars = document.getElementById('modeBreakdownBars');
+      bars.innerHTML = '';
+      ['流注リレー', '要穴特化', '解剖推理'].forEach(function(m) {
+        const list = history.filter(function(r) { return r.mode === m; });
+        let q = 0;
+        let c = 0;
+        list.forEach(function(r) { q = q + (r.totalQuestions || 0); c = c + (r.correctCount || 0); });
+        const acc = q > 0 ? Math.round((c / q) * 100) : 0;
+        const row = document.createElement('div');
+        row.innerHTML =
+          '<div style="display:flex; justify-content:space-between; margin-bottom:0.2rem;">' +
+            '<span>' + m + ' (' + list.length + '回)</span><strong>' + acc + '% (' + c + '/' + q + ')</strong>' +
+          '</div>' +
+          '<div style="height:8px; background:#e2e8f0; border-radius:9999px; overflow:hidden;">' +
+            '<div style="width:' + acc + '%; height:100%; background:var(--blue); border-radius:9999px;"></div>' +
+          '</div>';
+        bars.appendChild(row);
+      });
+    }
+    // --- [ブロック：ミス帳（個別削除）＆成長グラフ処理] ここまで ---
+
+    // --- [ブロック：タブ切替・イベント登録・起動処理] ここから ---
+    function switchMainTab(target, skipReload) {
+      activeTab = target;
+      [viewPractice, viewVocab, viewReview, viewGrowth].forEach(function(el) { el.classList.remove('active'); });
+      [navPractice, navVocab, navReview, navGrowth].forEach(function(el) { el.classList.remove('active'); });
+
+      if (target === 'practice') {
+        viewPractice.classList.add('active');
+        navPractice.classList.add('active');
+        if (!skipReload) switchPracticeSubMode(activePracticeMode);
+      } else if (target === 'vocab') {
+        viewVocab.classList.add('active');
+        navVocab.classList.add('active');
+        renderVocabList();
+      } else if (target === 'review') {
+        viewReview.classList.add('active');
+        navReview.classList.add('active');
+        renderMistakeNotebook();
+      } else if (target === 'growth') {
+        viewGrowth.classList.add('active');
+        navGrowth.classList.add('active');
+        renderGrowthDashboard();
+      }
+    }
+
+    function switchPracticeSubMode(mode) {
+      activePracticeMode = mode;
+      [subNavRelay, subNavEssential, subNavDeduce].forEach(function(el) { el.classList.remove('active'); });
+      relayControls.style.display = 'none';
+      essentialControls.style.display = 'none';
+      deduceControls.style.display = 'none';
+      if (mode === 'relay') {
+        subNavRelay.classList.add('active');
+        relayControls.style.display = 'flex';
+        loadRelaySession();
+      } else if (mode === 'essential') {
+        subNavEssential.classList.add('active');
+        essentialControls.style.display = 'flex';
+        loadEssentialSession();
+      } else if (mode === 'deduce') {
+        subNavDeduce.classList.add('active');
+        deduceControls.style.display = 'flex';
+        loadDeduceSession();
+      }
+    }
+
+    function updateUserDisplay() {
+      document.getElementById('currentUserNameDisplay').textContent = currentUser.username || 'ゲスト';
+    }
+
+    navPractice.addEventListener('click', function() { switchMainTab('practice'); });
+    navVocab.addEventListener('click', function() { switchMainTab('vocab'); });
+    navReview.addEventListener('click', function() { switchMainTab('review'); });
+    navGrowth.addEventListener('click', function() { switchMainTab('growth'); });
+
+    subNavRelay.addEventListener('click', function() { switchPracticeSubMode('relay'); });
+    subNavEssential.addEventListener('click', function() { switchPracticeSubMode('essential'); });
+    subNavDeduce.addEventListener('click', function() { switchPracticeSubMode('deduce'); });
+
+    meridianSelect.addEventListener('change', function(e) { currentMeridian = e.target.value; loadRelaySession(); });
+    tabRelay.addEventListener('click', function() { currentRelayMode = 'relay'; tabRelay.classList.add('active'); tabRecite.classList.remove('active'); renderCurrentStep(); });
+    tabRecite.addEventListener('click', function() { currentRelayMode = 'recite'; tabRecite.classList.add('active'); tabRelay.classList.remove('active'); renderCurrentStep(); });
+
+    categorySelect.addEventListener('change', function(e) { currentEssentialCategory = e.target.value; loadEssentialSession(); });
+    tabInputMode.addEventListener('click', function() { currentAnswerStyle = 'input'; tabInputMode.classList.add('active'); tabChoiceMode.classList.remove('active'); renderCurrentStep(); });
+    tabChoiceMode.addEventListener('click', function() { currentAnswerStyle = 'choice'; tabChoiceMode.classList.add('active'); tabInputMode.classList.remove('active'); renderCurrentStep(); });
+
+    deduceScopeSelect.addEventListener('change', function(e) { currentDeduceScope = e.target.value; loadDeduceSession(); });
+    deduceCountSelect.addEventListener('change', function(e) { currentDeduceCount = Number(e.target.value) || 10; loadDeduceSession(); });
+    tabDeduceInputMode.addEventListener('click', function() { currentAnswerStyle = 'input'; tabDeduceInputMode.classList.add('active'); tabDeduceChoiceMode.classList.remove('active'); renderCurrentStep(); });
+    tabDeduceChoiceMode.addEventListener('click', function() { currentAnswerStyle = 'choice'; tabDeduceChoiceMode.classList.add('active'); tabDeduceInputMode.classList.remove('active'); renderCurrentStep(); });
+
+    unlockNextClueBtn.addEventListener('click', unlockNextClue);
+    clue2Card.addEventListener('click', function() { if (currentClueLevel < 2) { currentClueLevel = 2; updateClueVisibility(getItem(currentQuestions, currentIndex)); } });
+    clue3Card.addEventListener('click', function() { if (currentClueLevel < 3) { currentClueLevel = 3; updateClueVisibility(getItem(currentQuestions, currentIndex)); } });
+    clue4Card.addEventListener('click', function() { if (currentClueLevel < 4) { currentClueLevel = 4; updateClueVisibility(getItem(currentQuestions, currentIndex)); } });
+
+    submitBtn.addEventListener('click', checkAnswer);
+    answerInput.addEventListener('keydown', function(e) { if (e.key === 'Enter') { e.preventDefault(); checkAnswer(); } });
+    nextQuestionBtn.addEventListener('click', proceedToNext);
+    hintBtn.addEventListener('click', handleHint);
+    passBtn.addEventListener('click', handlePass);
+    document.getElementById('restartBtn').addEventListener('click', function() { switchPracticeSubMode(activePracticeMode); });
+    document.getElementById('goMistakesBtn').addEventListener('click', function() { switchMainTab('review'); });
+
+    vocabMeridianSelect.addEventListener('change', renderVocabList);
+    vocabSearchInput.addEventListener('input', renderVocabList);
+    startReviewSessionBtn.addEventListener('click', loadMistakeReviewSession);
+    document.getElementById('clearMistakesBtn').addEventListener('click', function() {
+      if (confirm('間違えたツボの記録をすべて消去しますか？')) {
+        saveStoredMistakes([]);
+        renderMistakeNotebook();
+      }
+    });
+
+    document.getElementById('exportDataBtn').addEventListener('click', exportBackupData);
+    const importFileInput = document.getElementById('importFileInput');
+    document.getElementById('importDataBtn').addEventListener('click', function() { importFileInput.click(); });
+    importFileInput.addEventListener('change', function(e) { importBackupFile(e.target.files.item(0)); e.target.value = ''; });
+
+    const userModal = document.getElementById('userModal');
+    const inputUserName = document.getElementById('inputUserName');
+    document.getElementById('userPillBtn').addEventListener('click', function() {
+      inputUserName.value = currentUser.username || '';
+      userModal.classList.add('active');
+    });
+    document.getElementById('closeUserModalBtn').addEventListener('click', function() { userModal.classList.remove('active'); });
+    document.getElementById('saveUserBtn').addEventListener('click', function() {
+      currentUser.username = inputUserName.value.trim();
+      saveStoredUser(currentUser);
+      updateUserDisplay();
+      userModal.classList.remove('active');
+    });
+
+    // === [新規機能追加エリアJS] 新しいJSブロックはこの真上に貼り付け ===
+    currentUser = getStoredUser();
+    updateUserDisplay();
+    populateSelectors();
+    if (RAW_DATA.length > 0) {
+      loadRelaySession();
+    } else {
+      promptText.textContent = 'PART 3 のデータ貼り付けエリアに393穴データを貼り付けてください';
+    }
+    // --- [ブロック：タブ切替・イベント登録・起動処理] ここまで ---
+  </script>
+</body>
+</html>
+<!-- === [PART 5 ここまで・完成] === -->
